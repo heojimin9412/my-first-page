@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyTube</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Arial, Helvetica, sans-serif;
+  background:#0f0f0f;
+  color:white;
+}
+
+/* 상단바 */
+
+.topbar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:64px;
+  background:#0f0f0f;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  border-bottom:1px solid #222;
+  z-index:100;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.logo-icon{
+  background:red;
+  padding:6px 10px;
+  border-radius:8px;
+}
+
+.search-area{
+  width:45%;
+  display:flex;
+}
+
+.search-area input{
+  width:100%;
+  padding:12px 16px;
+  background:#121212;
+  border:1px solid #333;
+  color:white;
+  border-radius:30px 0 0 30px;
+  outline:none;
+}
+
+.search-area button{
+  width:70px;
+  border:none;
+  background:#222;
+  color:white;
+  border-radius:0 30px 30px 0;
+  cursor:pointer;
+}
+
+/* 프로필 */
+
+.profile{
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  background:#3ea6ff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:black;
+  font-weight:bold;
+}
+
+/* 레이아웃 */
+
+.layout{
+  display:flex;
+  padding-top:64px;
+}
+
+/* 사이드바 */
+
+.sidebar{
+  width:220px;
+  height:100vh;
+  position:fixed;
+  top:64px;
+  left:0;
+  background:#0f0f0f;
+  border-right:1px solid #222;
+  padding:16px;
+}
+
+.menu-item{
+  padding:12px 16px;
+  border-radius:12px;
+  margin-bottom:6px;
+  cursor:pointer;
+}
+
+.menu-item:hover,
+.menu-item.active{
+  background:#272727;
+}
+
+/* 메인 */
+
+.main{
+  margin-left:220px;
+  width:100%;
+  padding:24px;
+}
+
+/* 주제 입력 */
+
+.topic-box{
+  background:#181818;
+  padding:20px;
+  border-radius:16px;
+  margin-bottom:25px;
+}
+
+.topic-box h2{
+  margin-bottom:15px;
+}
+
+.topic-input-area{
+  display:flex;
+  gap:10px;
+}
+
+.topic-input-area input{
+  flex:1;
+  padding:13px;
+  border:none;
+  border-radius:10px;
+  background:#272727;
+  color:white;
+  outline:none;
+}
+
+.topic-input-area button{
+  padding:13px 20px;
+  border:none;
+  border-radius:10px;
+  background:red;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* 카테고리 */
+
+.category-bar{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  margin-bottom:25px;
+}
+
+.category{
+  padding:9px 16px;
+  border:none;
+  border-radius:20px;
+  background:#272727;
+  color:white;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.category.active{
+  background:white;
+  color:black;
+}
+
+/* 영상 그리드 */
+
+.video-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:24px;
+}
+
+/* 영상 카드 */
+
+.video-card{
+  cursor:pointer;
+}
+
+.thumbnail{
+  position:relative;
+  width:100%;
+  padding-bottom:56.25%;
+  overflow:hidden;
+  border-radius:14px;
+  background:black;
+}
+
+.thumbnail img{
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  top:0;
+  left:0;
+}
+
+.video-info{
+  display:flex;
+  gap:12px;
+  margin-top:12px;
+}
+
+.channel-icon{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#444;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.video-text h3{
+  font-size:16px;
+  line-height:1.4;
+}
+
+.video-text p{
+  margin-top:5px;
+  color:#aaa;
+  font-size:14px;
+}
+
+.badge{
+  display:inline-block;
+  margin-top:6px;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#272727;
+  color:#ccc;
+  font-size:12px;
+}
+
+/* 영상 재생 */
+
+.video-player-box{
+  grid-column:1 / -1;
+  position:relative;
+  width:100%;
+  padding-bottom:56.25%;
+  background:black;
+  border-radius:16px;
+  overflow:hidden;
+}
+
+.video-player-box iframe{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border:none;
+}
+
+.now-playing{
+  grid-column:1 / -1;
+  margin-top:10px;
+}
+
+.random-again-btn{
+  grid-column:1 / -1;
+  width:220px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:red;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* 모바일 */
+
+@media(max-width:800px){
+
+  .sidebar{
+    display:none;
+  }
+
+  .main{
+    margin-left:0;
+  }
+
+  .search-area{
+    width:60%;
+  }
+
+  .topic-input-area{
+    flex-direction:column;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 상단바 -->
+
+<div class="topbar">
+
+  <div class="logo">
+    <span class="logo-icon">▶</span>
+    <span>MyTube</span>
+  </div>
+
+  <div class="search-area">
+
+    <input type="text"
+           id="searchBox"
+           placeholder="검색">
+
+    <button id="searchBtn">
+      🔍
+    </button>
+
+  </div>
+
+  <div class="profile">
+    H
+  </div>
+
+</div>
+
+<div class="layout">
+
+  <!-- 사이드바 -->
+
+  <aside class="sidebar"
+         id="sidebar">
+
+    <div class="menu-item active">
+      🏠 홈
+    </div>
+
+  </aside>
+
+  <!-- 메인 -->
+
+  <main class="main">
+
+    <!-- 주제 입력 -->
+
+    <div class="topic-box">
+
+      <h2>
+        🎬 주제 추가
+      </h2>
+
+      <div class="topic-input-area">
+
+        <input type="text"
+               id="topicInput"
+               placeholder="예: 롤, 운동, 자동차">
+
+        <button id="addTopicBtn">
+
+          주제 추가
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- 카테고리 -->
+
+    <div class="category-bar"
+         id="categoryBar">
+
+      <button class="category active">
+        전체
+      </button>
+
+    </div>
+
+    <!-- 영상 리스트 -->
+
+    <section class="video-grid"
+             id="videoGrid">
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+
+const topicInput =
+  document.getElementById("topicInput");
+
+const addTopicBtn =
+  document.getElementById("addTopicBtn");
+
+const categoryBar =
+  document.getElementById("categoryBar");
+
+const sidebar =
+  document.getElementById("sidebar");
+
+const videoGrid =
+  document.getElementById("videoGrid");
+
+const searchBox =
+  document.getElementById("searchBox");
+
+const searchBtn =
+  document.getElementById("searchBtn");
+
+/* 영상 데이터 */
+
+const videoData = {
+
+  "롤":[
+    "aR-KAldshAE",
+    "W0zXb3k7Z_E",
+    "IzMnCv_lPxI",
+    "0AvWV6Mk374",
+    "6QDWbKnwRcc",
+    "BGtROJeMPeE"
+  ],
+
+  "운동":[
+    "ml6cT4AZdqI",
+    "UBMk30rjy0o",
+    "2pLT-olgUJs",
+    "AnYl6Nk9GOA",
+    "vc1E5CfRfos",
+    "ixkQaZXVQjs"
+  ],
+
+  "자동차":[
+    "ZQvfHyfgBtA",
+    "7mFQv2gXxj8",
+    "eA0lHNZ1KCA",
+    "EuA4qxPbpQE",
+    "qL0hZCqQ7kE",
+    "3JZ_D3ELwOQ"
+  ],
+
+  "축구":[
+    "6v2L2UGZJAM",
+    "ysz5S6PUM-U",
+    "jNQXAC9IVRw",
+    "tgbNymZ7vqY",
+    "LXb3EKWsInQ",
+    "dQw4w9WgXcQ"
+  ],
+
+  "음악":[
+    "JGwWNGJdvx8",
+    "kJQP7kiw5Fk",
+    "RgKAFK5djSk",
+    "OPf0YbXqDm0",
+    "9bZkp7q19f0",
+    "gdZLi9oWNZg"
+  ],
+
+  "기본":[
+    "dQw4w9WgXcQ",
+    "kJQP7kiw5Fk",
+    "RgKAFK5djSk",
+    "OPf0YbXqDm0",
+    "9bZkp7q19f0",
+    "JGwWNGJdvx8"
+  ]
+
+};
+
+/* 주제별 영상 가져오기 */
+
+function getVideosByTopic(topic){
+
+  let selectedVideos =
+    videoData["기본"];
+
+  for(const key in videoData){
+
+    if(topic.includes(key)){
+
+      selectedVideos =
+        videoData[key];
+
+    }
+
+  }
+
+  return selectedVideos;
+
+}
+
+/* 랜덤 영상 재생 */
+
+function playRandomVideo(topic){
+
+  const videos =
+    getVideosByTopic(topic);
+
+  const randomVideoId =
+    videos[
+      Math.floor(Math.random() * videos.length)
+    ];
+
+  videoGrid.innerHTML = `
+
+    <div class="video-player-box">
+
+      <iframe
+        src="https://www.youtube.com/embed/${randomVideoId}?autoplay=1"
+        title="${topic}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+
+    </div>
+
+    <h2 class="now-playing">
+
+      ▶ ${topic} 랜덤 영상 재생 중
+
+    </h2>
+
+    <button
+      class="random-again-btn"
+      onclick="playRandomVideo('${topic}')">
+
+      다른 랜덤 영상 보기
+
+    </button>
+
+  `;
+
+}
+
+/* 영상 카드 출력 */
+
+function loadYoutubeVideos(topic){
+
+  videoGrid.innerHTML = "";
+
+  const videos =
+    getVideosByTopic(topic);
+
+  videos.forEach((videoId,index) => {
+
+    videoGrid.innerHTML += `
+
+      <div class="video-card"
+           onclick="playRandomVideo('${topic}')">
+
+        <div class="thumbnail">
+
+          <img
+            src="https://img.youtube.com/vi/${videoId}/maxresdefault.jpg"
+            alt="${topic}">
+
+        </div>
+
+        <div class="video-info">
+
+          <div class="channel-icon">
+
+            ▶
+
+          </div>
+
+          <div class="video-text">
+
+            <h3>
+
+              ${topic} 관련 영상 ${index + 1}
+
+            </h3>
+
+            <p>
+
+              클릭하면 랜덤 영상 재생
+
+            </p>
+
+            <p>
+
+              MyTube 추천 콘텐츠
+
+            </p>
+
+            <span class="badge">
+
+              ${topic}
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+}
+
+/* active 제거 */
+
+function clearActive(){
+
+  document
+    .querySelectorAll(".category")
+    .forEach(btn => {
+
+      btn.classList.remove("active");
+
+    });
+
+  document
+    .querySelectorAll(".menu-item")
+    .forEach(item => {
+
+      item.classList.remove("active");
+
+    });
+
+}
+
+/* 주제 추가 */
+
+function addTopic(topic){
+
+  /* 상단 버튼 */
+
+  const categoryBtn =
+    document.createElement("button");
+
+  categoryBtn.className = "category";
+
+  categoryBtn.innerText = topic;
+
+  categoryBtn.addEventListener("click", () => {
+
+    clearActive();
+
+    categoryBtn.classList.add("active");
+
+    loadYoutubeVideos(topic);
+
+  });
+
+  categoryBar.appendChild(categoryBtn);
+
+  /* 왼쪽 메뉴 */
+
+  const menuItem =
+    document.createElement("div");
+
+  menuItem.className = "menu-item";
+
+  menuItem.innerText = "▶ " + topic;
+
+  menuItem.addEventListener("click", () => {
+
+    clearActive();
+
+    menuItem.classList.add("active");
+
+    loadYoutubeVideos(topic);
+
+  });
+
+  sidebar.appendChild(menuItem);
+
+}
+
+/* 주제 추가 버튼 */
+
+addTopicBtn.addEventListener("click", () => {
+
+  const topic =
+    topicInput.value.trim();
+
+  if(topic === ""){
+
+    alert("주제를 입력하세요.");
+
+    return;
+
+  }
+
+  addTopic(topic);
+
+  loadYoutubeVideos(topic);
+
+  topicInput.value = "";
+
+});
+
+/* 검색 */
+
+searchBtn.addEventListener("click", () => {
+
+  const keyword =
+    searchBox.value.trim();
+
+  if(keyword === ""){
+
+    alert("검색어 입력");
+
+    return;
+
+  }
+
+  loadYoutubeVideos(keyword);
+
+});
+
+/* 엔터 검색 */
+
+searchBox.addEventListener("keydown",(e)=>{
+
+  if(e.key === "Enter"){
+
+    searchBtn.click();
+
+  }
+
+});
+
+/* 시작 화면 */
+
+loadYoutubeVideos("인기 동영상");
+
+</script>
+
+</body>
+</html>
